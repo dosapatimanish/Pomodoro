@@ -1,0 +1,300 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #C62828;
+  --font-sans: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --ease-spring: linear(0, .36 12%, .83 28%, 1.03 42%, 1.05 52%, 1.01 72%, 1);
+  --spacing-gut: clamp(20px, 3.4vw, 52px);
+}
+
+@layer base {
+  :root { color-scheme: only light; }
+  html, body, #root { height: 100%; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  body { @apply font-sans font-medium; background: #e7c6c2; color: #3b3330; font-size: 16px; line-height: 1.4; overflow-x: clip; }
+  * { min-width: 0; }
+  button { cursor: pointer; min-height: 44px; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  ::selection { background: #fff; color: var(--color-brand); }
+  dialog ::selection { background: var(--color-brand); color: #fff; }
+}
+
+@layer components {
+  .big { font-size: clamp(24px, 2.6vw, 38px); line-height: 1.15; font-weight: 600; letter-spacing: -.02em; }
+  .tab { padding: 0 2px; border-bottom: 3px solid transparent; }
+  .row, .sounds { position: relative; }
+  .ind { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; background: #fff; visibility: hidden; }
+  .ind.pill { border-radius: 99px; }
+  .row { display: flex; align-items: center; gap: clamp(16px, 2vw, 30px); }
+  .link { text-decoration: underline; text-underline-offset: 4px; }
+  .fade { transition: opacity .35s; }
+  .quiet .fade:not(:focus-within) { opacity: 0; }
+
+  /* Clock */
+  .clock { container-type: size; display: grid; place-items: center; }
+    .time { font-size: min(calc(100cqw / var(--w, 2.42)), 98cqh); line-height: 1; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .time-btn { display: flex; justify-content: center; align-items: center; height: 98cqh; min-height: 0; padding: 0; cursor: text; translate: 0 -.02em; }
+  .time-btn:disabled { cursor: default; }
+  .time-btn i { font-style: normal; width: .54em; text-align: center; }
+  .time-btn i.c { width: .26em; translate: 0 -.05em; }
+  .time-edit { width: 100%; height: 98cqh; line-height: 1; padding: 0; border: 0; background: transparent; outline: 0; text-align: center; caret-color: #fff; letter-spacing: 0; translate: 0 -.02em; }
+  .time-edit::selection { background: #fff; color: var(--color-brand); }
+  .name-field { border-bottom: 3px solid transparent; padding-bottom: 2px; }
+  .name-field::-webkit-calendar-picker-indicator { display: none !important; }
+  .name-field:focus, .name-field:focus-visible { outline: 0; border-bottom-color: #fff; }
+  .overlay { position: fixed; inset: 0; z-index: 20; overflow-y: auto; overscroll-behavior: contain; background: var(--color-brand); }
+  .pulse { animation: pulse .9s var(--ease-spring); }
+  @keyframes pulse { 0% { scale: 1; } 40% { scale: .94; } 100% { scale: 1; } }
+
+  /* Minute scale */
+  .tape { position: relative; height: 84px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+  .tape:active { cursor: grabbing; }
+  .tape[aria-disabled=true] { cursor: default; }
+  .tape:focus-visible { outline-offset: -4px; }
+  .tape svg { position: absolute; left: 50%; top: 0; height: 84px; overflow: visible; fill: #fff; font-size: 15px; font-weight: 500; }
+  .tape::after { content: ""; position: absolute; left: calc(50% - 3px); top: 0; width: 6px; height: 52px; background: #fff; }
+
+  .sounds { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px clamp(14px, 1.8vw, 26px); padding-top: 28px; padding-bottom: 16px; font-size: 15px; min-width: 0; }
+  .sounds .tab { white-space: nowrap; }
+
+  .chip, .go { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 132px; padding: 0 20px; border-radius: 99px; font-size: 16px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+  .chip { border: 2px solid transparent; }
+  .chip[aria-pressed=true] { background: #fff; color: var(--color-brand); }
+  .chip.seg { position: relative; z-index: 1; transition: color .25s ease .12s; }
+  .chip.seg[aria-pressed=true] { background: transparent; }
+  .chip.ghost { border-color: #fff; transition: background-color .2s, color .2s; }
+  .chip.ghost:hover { background: #fff; color: var(--color-brand); }
+  .go { background: #fff; color: var(--color-brand); }
+  .go:focus-visible { outline-color: #fff; }
+
+  /* Analytics */
+  .lead { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 24px clamp(32px, 6vw, 110px); padding: clamp(28px, 5vw, 72px) 0 clamp(32px, 4vw, 60px); }
+  .lead strong { display: block; font-size: clamp(92px, 19vw, 300px); line-height: .8; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
+  .lead ul { gap: 10px; }
+  .lead li { width: fit-content; padding: 6px 22px 8px; border-radius: 99px; background: #ffffff1f; }
+  .block { background: #ffffff14; border-radius: 28px; padding: clamp(20px, 2.4vw, 36px); margin-bottom: 24px; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; margin-bottom: 20px; }
+  .bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(6px, 1vw, 16px); height: clamp(220px, 34vh, 340px); }
+  .bars > div { display: grid; grid-template-rows: 1fr auto; gap: 8px; }
+  .bars span { align-self: end; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+  .bars u { background: #fff; text-decoration: none; min-height: 3px; border-radius: 10px 10px 2px 2px; transform-origin: bottom; animation: grow .5s var(--ease-spring); }
+  @keyframes grow { from { scale: 1 0; } }
+  .names { display: grid; gap: 14px; }
+  .names > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; }
+  .names u { grid-column: 1 / -1; height: 14px; border-radius: 99px; background: #fff; text-decoration: none; transform-origin: left; animation: growx .5s var(--ease-spring); }
+  @keyframes growx { from { scale: 0 1; } }
+  .log { list-style: none; padding: 0; }
+  .log li:last-child { border-bottom: 0; }
+  .log li { display: grid; grid-template-columns: minmax(0, 1fr) 9em 5.5em auto; gap: 16px; align-items: center; border-bottom: 1px solid #ffffff80; }
+  .log input { min-height: 52px; width: 100%; font-weight: 600; font-size: 18px; text-overflow: ellipsis; }
+  .log button { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* White sheet */
+  .sheet { position: fixed; inset: 0 0 0 auto; width: min(460px, 100%); height: 100%; max-width: none; max-height: none; border: 0; background: #fff; color: var(--color-brand); padding: calc(var(--spacing-gut) * .7) 28px 40px; overflow: auto; margin: 0; }
+  .sheet h3 { font-size: 18px; margin: 26px 0 6px; padding-top: 16px; border-top: 2px solid; font-weight: 600; }
+  .sheet label { display: flex; justify-content: space-between; align-items: center; min-height: 48px; gap: 16px; }
+  .sheet input[type=text] { width: 5em; text-align: right; font-size: 22px; font-weight: 600; border-bottom: 2px solid; min-height: 44px; }
+  .sheet input[type=range] { accent-color: var(--color-brand); width: 55%; }
+  .sheet .wrap { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  .solid { background: var(--color-brand); color: #fff; border-radius: 99px; padding: 0 24px; min-height: 52px; font-weight: 700; }
+  .solid:disabled { opacity: 1; background: #fff; color: var(--color-brand); border: 2px solid var(--color-brand); }
+
+  /* Soft minimalism: timer screen and settings sheet only. Analytics and mini timer keep their own looks. */
+  .soft, .sheet {
+    --paper: #e7c6c2; --card: #ffffff; --ink: #3b3330; --ink-2: #6f5551; --line: #d3a9a4; --accent: #b5443f; --accent-ink: #fff;
+    --lift: 0 1px 2px #3b33300f, 0 4px 14px #3b33300d;
+  }
+  .soft { background: var(--paper); color: var(--ink); }
+  .soft ::selection, .sheet ::selection { background: #b5443f33; color: var(--ink); }
+  .soft :focus-visible, .sheet :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .soft .tape svg { fill: var(--ink); }
+  .soft .tape::after { background: var(--accent); width: 4px; left: calc(50% - 2px); border-radius: 4px; }
+  .soft .time { font-weight: 500; }
+  .soft .time-edit { caret-color: var(--accent); border-radius: 16px; }
+  .soft .time-edit::selection { background: #b5443f33; color: var(--ink); }
+  .soft .name-field:focus, .soft .name-field:focus-visible { border-bottom-color: var(--accent); outline: 0; }
+  .soft .ind { background: var(--ink); }
+  .soft .ind.pill { background: var(--card); box-shadow: var(--lift); }
+  .soft p[role=status] { color: var(--ink-2); }
+
+  .soft nav button, .soft .chip, .soft .sounds .tab {
+    background: transparent; border: 1px solid var(--line); color: var(--ink-2); font-weight: 500; border-radius: 99px;
+    transition: background-color .2s, color .2s, border-color .2s;
+  }
+  .soft nav button { padding: 0 22px; }
+  .soft nav button:hover, .soft .chip:hover, .soft .sounds .tab:hover { background: var(--card); color: var(--ink); }
+  .soft .chip[aria-pressed=true], .soft .sounds .tab[aria-pressed=true] { background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 600; box-shadow: var(--lift); }
+  .soft .go { background: var(--accent); color: var(--accent-ink); border: 0; font-weight: 600; font-size: 18px; min-width: 160px; min-height: 52px; box-shadow: 0 6px 18px #b5443f40; transition: background-color .2s, box-shadow .2s; }
+  .soft .go:hover { background: #a63b36; }
+  .soft .go:focus-visible { outline-color: var(--accent); }
+  /* Mode switch: quiet capsule with a sliding paper pill. */
+  .soft [role=group][aria-label=Mode] { justify-self: start; width: fit-content; gap: 0; padding: 4px; border-radius: 99px; background: #3b33300a; border: 1px solid var(--line); }
+  .soft .chip.seg { min-width: 108px; min-height: 40px; }
+  .soft .chip.seg, .soft .chip.seg[aria-pressed=true], .soft .chip.seg:hover { background: none; border-color: transparent; box-shadow: none; }
+  .soft .chip.seg[aria-pressed=true] { color: var(--ink); font-weight: 600; }
+  /* Sounds: quiet pills, selected one lifts onto a white card. */
+  .soft .sounds { gap: 10px; }
+  .soft .sounds .ind { display: none; }
+  .soft .sounds .tab { min-height: 36px; padding: 0 16px; }
+
+  /* Analytics in the same soft theme. */
+  .soft .chip.ghost { border-color: var(--line); }
+  .soft .chip.ghost:hover { background: var(--card); color: var(--ink); }
+  .soft .lead li { background: var(--card); box-shadow: var(--lift); color: var(--ink-2); }
+  .soft .lead strong { font-weight: 500; }
+  .soft .block { background: var(--card); box-shadow: var(--lift); border-radius: 24px; }
+  .soft .bars u, .soft .names u { background: var(--accent); opacity: .85; }
+  .soft .bars small, .soft .names span, .soft .head p, .soft .log span { color: var(--ink-2); }
+  .soft .log li { border-bottom-color: var(--line); }
+  .soft .tab { color: var(--ink-2); }
+  .soft .tab[aria-pressed=true] { color: var(--ink); }
+  .soft .ind.line { background: var(--accent); }
+  .soft .log input:focus-visible { outline-offset: 0; border-radius: 8px; }
+
+  /* Mini timer in the soft theme (the dark "calm" option keeps its own look). */
+  .mini.soft .tile { background: var(--card); box-shadow: var(--lift); }
+  .mini.soft .tile-info p { color: var(--ink-2); opacity: 1; }
+  @container (max-height: 175px) {
+    .mini.soft .tile-act { background: none; box-shadow: none; }
+    .mini.soft .tile-act button { background: var(--accent); color: #fff; }
+    .mini.soft .tile-act button:not(:first-child) { background: var(--card); color: var(--ink-2); box-shadow: var(--lift); }
+  }
+
+  .sheet {
+    background: var(--paper); color: var(--ink); border-left: 1px solid var(--line); border-radius: 0;
+    box-shadow: -12px 0 40px #3b33301f;
+  }
+  .sheet::backdrop { background: #3b333033; }
+  .sheet h3 { border-top-color: var(--line); }
+  .sheet input[type=range], .sheet input[type=checkbox] { accent-color: var(--accent); }
+  .sheet input[type=text] { border-bottom-color: var(--line); }
+  .sheet input[type=text]:focus-visible { outline-color: var(--accent); }
+  .sheet .solid { background: var(--accent); color: #fff; box-shadow: 0 6px 16px #b5443f33; }
+  .sheet .solid:disabled { background: transparent; color: var(--ink-2); border-color: var(--line); box-shadow: none; }
+
+  /* Mini timer: bento grid. Smallest sizes drop everything but the time. */
+  .mini { container-type: size; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; height: 100%; padding: 8px; }
+  .tile { background: #ffffff1f; border-radius: 20px; padding: 8px 14px; min-width: 0; }
+  .tile-clock { grid-column: 1 / -1; padding: 4px 10px; }
+  .tile-info { display: flex; flex-direction: column; justify-content: center; }
+  .tile-act { gap: 16px; align-items: center; }
+  .tile-act button { min-height: 36px; }
+  /* Short window: one row, clock tile + actions tile. */
+  @container (max-height: 175px) {
+    .mini { grid-template-rows: minmax(0, 1fr); padding: 6px; gap: 6px; }
+    .tile-clock { grid-column: 1; padding: 0 8px; border-radius: 16px; }
+    .tile-info { display: none; }
+    .tile-act { grid-column: 2; grid-row: 1; flex-direction: row; justify-content: stretch; align-items: stretch; gap: 6px; width: auto; min-width: 104px; padding: 0; background: none; border-radius: 0; }
+    .tile-clock { border-radius: 99px; }
+    .tile-act button { display: flex; align-items: center; justify-content: center; min-height: 0; flex: 1 1 auto; padding: 0 16px; border-radius: 99px; background: #fff; color: var(--color-brand); font-size: 17px; line-height: 1; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .tile-act button:not(:first-child) { flex: 0 0 auto; padding: 0 14px; background: #ffffff26; color: #fff; font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1px #ffffff40; }
+  }
+  /* Very narrow: time only. */
+  @container (max-width: 200px) {
+    .mini { grid-template-columns: minmax(0, 1fr); }
+    .tile-act { display: none; }
+  }
+}
+
+@media (max-width: 760px) {
+  .soft .chip.seg { min-width: 0; flex: 1 1 0; padding: 0 12px; }
+  .soft [role=group][aria-label=Mode] { justify-self: stretch; width: 100%; }
+  .soft .chip, .soft .go { min-width: 0; }
+  .soft .go { min-width: 140px; }
+  .sounds { padding-top: 16px; }
+  .tape, .tape svg { height: 72px; }
+  .block { border-radius: 20px; }
+  .sheet { border-radius: 0; }
+  .foot { grid-template-columns: 1fr !important; justify-items: center; gap: 14px !important; }
+  .foot > :last-child { justify-content: center; }
+  .foot > :nth-child(2) { order: -1; }
+  .lead { grid-template-columns: 1fr; }
+  .lead strong { font-size: min(23vw, 170px); }
+  .log li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 6px 0 10px; }
+  .log li input { grid-column: 1; }
+  .log li button { grid-column: 2; grid-row: 1; }
+  .log li span:last-of-type { text-align: right; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+
+/* Mini timer, calm option: softer still. Duller red, flat tiles, muted text, no motion. */
+@layer components {
+  .mini.soft.calm { background: #dcbab6; color: var(--ink-2); }
+  .mini.soft.calm .tile, .mini.soft.calm .tile-clock { background: #ead3cf; box-shadow: none; }
+  .mini.soft.calm .time { color: var(--ink-2); font-weight: 500; }
+  .mini.soft.calm .pulse { animation: none; }
+  .mini.soft.calm .tile-act button, .mini.soft.calm .tile-act button:not(:first-child) { background: #e3c6c1; color: var(--ink-2); box-shadow: none; font-weight: 500; text-decoration: none; }
+  .mini.soft.calm .tile-act button:hover { background: #ead3cf; }
+}
+
+/* Calm mini, short window: no tile behind the buttons; clearer button contrast. */
+@layer components {
+  .mini.soft.calm .tile-act button, .mini.soft.calm .tile-act button:not(:first-child) { color: var(--ink); background: #f3e2df; box-shadow: inset 0 0 0 1px #c99f9a; }
+  .mini.soft.calm .tile-act button:hover { background: #fff; }
+  @container (max-height: 175px) {
+    .mini.soft.calm .tile-act { background: none; box-shadow: none; }
+    .mini.soft.calm .tile-act button:first-child { background: var(--accent); color: #fff; box-shadow: none; font-weight: 600; }
+    .mini.soft.calm .tile-act button:first-child:hover { background: #a63b36; }
+  }
+}
+
+/* Mini timer, minimal: flat paper, the time, and plain text actions. No tiles, pills or shadows. */
+@layer components {
+  .mini.soft .tile, .mini.soft .tile-clock, .mini.soft.calm .tile, .mini.soft.calm .tile-clock { background: none; box-shadow: none; border-radius: 0; }
+  .mini.soft .tile-act button, .mini.soft .tile-act button:not(:first-child),
+  .mini.soft.calm .tile-act button, .mini.soft.calm .tile-act button:not(:first-child) {
+    background: none; box-shadow: none; border-radius: 0; color: var(--ink-2); font-size: 15px; font-weight: 500; padding: 0 8px;
+    text-decoration: underline; text-underline-offset: 4px;
+  }
+  .mini.soft .tile-act button:first-child, .mini.soft.calm .tile-act button:first-child { color: var(--accent); font-weight: 600; }
+  .mini.soft .tile-act button:hover, .mini.soft.calm .tile-act button:hover { background: none; color: var(--ink); }
+  .mini.soft .tile-info p:first-child { color: var(--ink); }
+  .mini.soft.calm .time { color: var(--ink); }
+  @container (max-height: 175px) {
+    .mini.soft .tile-act, .mini.soft.calm .tile-act { background: none; box-shadow: none; gap: 4px; }
+    .mini.soft .tile-act button, .mini.soft.calm .tile-act button, .mini.soft .tile-act button:not(:first-child), .mini.soft.calm .tile-act button:not(:first-child) { background: none; box-shadow: none; font-size: 15px; }
+    .mini.soft .tile-act button:first-child, .mini.soft.calm .tile-act button:first-child { background: none; color: var(--accent); font-size: 16px; font-weight: 600; }
+  }
+}
+
+/* Mini timer background: neutral grey. */
+@layer components {
+  .mini.soft, .mini.soft.calm { background: #cfcecd; }
+}
+
+/* Mini timer fades back until you point at it: time stays faint, everything else hides. */
+@layer components {
+  .mini.soft .tile-clock, .mini.soft .tile-info, .mini.soft .tile-act { transition: opacity .35s; }
+  .mini.soft .tile-clock { opacity: .35; }
+  .mini.soft .tile-info, .mini.soft .tile-act { opacity: 0; }
+  .mini.soft:hover .tile-clock, .mini.soft:focus-within .tile-clock { opacity: 1; }
+  .mini.soft:hover .tile-info, .mini.soft:hover .tile-act, .mini.soft:focus-within .tile-info, .mini.soft:focus-within .tile-act { opacity: 1; }
+}
+
+/* Mini timer: dark grey background, light text. */
+@layer components {
+  .mini.soft, .mini.soft.calm { --ink: #e4e4e6; --ink-2: #a8a8ac; --accent: #e09a95; background: #2b2b2d; color: var(--ink-2); }
+  .mini.soft :focus-visible { outline-color: #8a8a8e; }
+  .mini.soft ::selection { background: #4a4a4e; color: #e4e4e6; }
+}
+
+/* Mini timer: rounded pill buttons. */
+@layer components {
+  .mini.soft .tile-act button, .mini.soft.calm .tile-act button, .mini.soft .tile-act button:not(:first-child), .mini.soft.calm .tile-act button:not(:first-child) {
+    border-radius: 99px; text-decoration: none; padding: 0 16px; background: #3a3a3d; color: var(--ink-2);
+  }
+  .mini.soft .tile-act button:first-child, .mini.soft.calm .tile-act button:first-child { background: #b5544f; color: #fff; }
+  .mini.soft .tile-act button:hover, .mini.soft.calm .tile-act button:hover { background: #46464a; color: var(--ink); }
+  .mini.soft .tile-act button:first-child:hover, .mini.soft.calm .tile-act button:first-child:hover { background: #c4605a; color: #fff; }
+  @container (max-height: 175px) {
+    .mini.soft .tile-act button, .mini.soft.calm .tile-act button, .mini.soft .tile-act button:not(:first-child), .mini.soft.calm .tile-act button:not(:first-child) { background: #3a3a3d; }
+    .mini.soft .tile-act button:first-child, .mini.soft.calm .tile-act button:first-child { background: #b5544f; color: #fff; }
+  }
+}

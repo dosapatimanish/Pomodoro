@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro UI mockup</title>
+<style>
+:root{--red:#C62828;--spring:linear(0,.36 12%,.83 28%,1.03 42%,1.05 52%,1.01 72%,1);--gut:clamp(20px,3.4vw,52px);color-scheme:only light}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:var(--red);color:#fff;font:500 16px/1.4 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}
+button{cursor:pointer;min-height:44px;transition:scale .3s var(--spring)}
+button:active{scale:.95}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+[hidden]{display:none!important}
+::selection{background:#fff;color:var(--red)}
+dialog ::selection{background:var(--red);color:#fff}
+.big{font-size:clamp(24px,2.6vw,38px);line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.tab{padding:0 2px;border-bottom:3px solid transparent}
+.tab[aria-pressed=true]{border-color:currentColor}
+.row{display:flex;align-items:center;gap:clamp(16px,2vw,30px)}
+
+/* Timer */
+#timer{height:100%;min-height:420px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:calc(var(--gut)*.7) var(--gut) 0}
+header>div:first-child{flex:1}
+#name{width:100%;text-overflow:ellipsis}
+#name::placeholder{color:#fff}
+#clock{container-type:size;margin:12px var(--gut);display:grid;place-items:center}
+#time,#edit{font-size:min(calc(100cqw / var(--w,2.42)),128cqh);line-height:.8;font-weight:600;letter-spacing:0;white-space:nowrap}
+#time{display:flex;justify-content:center;min-height:0;padding:.03em 0;cursor:text}
+#time:active{scale:1}
+#time:disabled{cursor:default}
+#time i{font-style:normal;width:.54em;text-align:center}
+#time i.c{width:.26em;translate:0 -.05em}
+#edit{width:100%;height:.86em;text-align:center;outline:0}
+.done #time{animation:pulse .9s var(--spring)}
+@keyframes pulse{0%{scale:1}40%{scale:.94}100%{scale:1}}
+#tape{position:relative;height:84px;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+#tape:active{cursor:grabbing}
+#tape[aria-disabled=true]{cursor:default}
+#tape:focus-visible{outline-offset:-4px}
+#tape svg{position:absolute;left:50%;top:0;height:84px;overflow:visible;fill:#fff;font-size:15px;font-weight:500}
+#tape::after{content:"";position:absolute;left:calc(50% - 3px);top:0;width:6px;height:52px;background:#fff}
+footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:18px var(--gut) calc(var(--gut)*.7)}
+footer>:last-child{justify-content:flex-end}
+.go{background:#fff;color:var(--red);border-radius:99px;min-width:172px;min-height:64px;padding:0 36px;font-size:21px;font-weight:700}
+.go:focus-visible{outline-color:#fff}
+#stop{font-size:21px;font-weight:600;padding:0 10px}
+.fade{transition:opacity .35s}
+.quiet .fade:not(:focus-within){opacity:0}
+
+/* Mini timer preview */
+#mini{position:fixed;right:var(--gut);top:calc(var(--gut) + 64px);width:264px;background:var(--red);border:3px solid #fff;padding:12px 16px;z-index:2}
+#mini p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini b{display:block;font-size:92px;line-height:.95;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* Analytics */
+#stats{padding:calc(var(--gut)*.7) var(--gut) 72px}
+#stats header{padding:0}
+.lead{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:24px clamp(32px,6vw,110px);padding:clamp(28px,5vw,72px) 0 clamp(32px,4vw,60px)}
+.lead strong{display:block;font-size:clamp(92px,19vw,300px);line-height:.8;font-weight:600;letter-spacing:-.03em;white-space:nowrap}
+.lead ul{list-style:none;padding:0;display:grid;gap:4px}
+section{border-top:2px solid #fff;padding:20px 0 clamp(36px,4vw,60px)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;margin-bottom:20px}
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,1vw,16px);height:clamp(220px,34vh,340px)}
+.bars div{display:grid;grid-template-rows:1fr auto;gap:8px}
+.bars span{align-self:end;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars u{background:#fff;text-decoration:none;min-height:3px;transition:height .5s var(--spring)}
+.names{display:grid;gap:14px}
+.names div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.names u{grid-column:1/-1;height:14px;background:#fff}
+.log{list-style:none;padding:0}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) 9em 4.5em auto;gap:16px;align-items:center;border-bottom:1px solid #ffffff80}
+.log input{min-height:52px;width:100%;font-weight:600;font-size:18px;text-overflow:ellipsis}
+.log button{text-decoration:underline;text-underline-offset:4px}
+
+/* White sheet */
+dialog{position:fixed;inset:0 0 0 auto;width:min(460px,100%);height:100%;max-width:none;max-height:none;border:0;background:#fff;color:var(--red);padding:calc(var(--gut)*.7) 28px 40px;overflow:auto}
+dialog::backdrop{background:none}
+dialog[open]{animation:slide .35s var(--spring)}
+@keyframes slide{from{translate:60px 0;opacity:0}}
+dialog h3{font-size:18px;margin:26px 0 6px;padding-top:16px;border-top:2px solid}
+dialog label{display:flex;justify-content:space-between;align-items:center;min-height:48px;gap:16px}
+dialog input[type=text]{width:5em;text-align:right;font-size:22px;font-weight:600;border-bottom:2px solid;min-height:44px}
+input[type=range]{accent-color:var(--red);width:55%}
+dialog .wrap{display:flex;flex-wrap:wrap;gap:4px 22px}
+.solid{background:var(--red);color:#fff;border-radius:99px;padding:0 24px;min-height:52px;font-weight:700}
+.link{text-decoration:underline;text-underline-offset:4px}
+
+@media(max-width:760px){
+ footer{grid-template-columns:1fr;justify-items:center;gap:14px}
+ footer>:last-child{justify-content:center}
+ footer>:nth-child(2){order:-1}
+ #clock{margin-inline:14px}
+ .lead{grid-template-columns:1fr}
+ .lead strong{font-size:min(23vw,170px)}
+ .log li{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;padding:6px 0 10px}
+ .log li input{grid-column:1}.log li button{grid-column:2;grid-row:1}
+ .log li span:last-of-type{text-align:right}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="timer">
+  <header>
+    <div>
+      <input id="name" class="big" aria-label="Pomodoro name" placeholder="Focus" value="Write report" maxlength="60" autocomplete="off">
+      <p id="status" role="status">3 of 8 today</p>
+    </div>
+    <nav class="row fade">
+      <button id="toStats">Analytics</button>
+      <button class="openSheet">Settings</button>
+    </nav>
+  </header>
+
+  <div id="clock">
+    <button id="time"></button>
+    <input id="edit" inputmode="numeric" aria-label="Session length in minutes, or minutes and seconds" hidden>
+  </div>
+
+  <div id="tape" role="slider" tabindex="0" aria-label="Session length in minutes" aria-valuemin="1" aria-valuemax="180"></div>
+
+  <footer>
+    <div class="row fade" id="modes" role="group" aria-label="Mode"></div>
+    <div class="row">
+      <button id="go" class="go">Start</button>
+      <button id="stop" hidden>Stop</button>
+    </div>
+    <div class="row fade">
+      <button class="openSheet" id="soundLabel">Sound off</button>
+      <button id="miniBtn" class="tab" aria-pressed="false">Mini timer</button>
+    </div>
+  </footer>
+</main>
+
+<aside id="mini" aria-label="Mini timer preview" hidden>
+  <p id="miniName"></p><b id="miniTime"></b>
+  <div class="row"><button id="miniGo" class="link"></button><button id="miniStop" class="link">Stop</button></div>
+</aside>
+
+<main id="stats" hidden>
+  <header>
+    <p class="big">Analytics</p>
+    <button id="toTimer">Back to timer</button>
+  </header>
+  <div class="lead">
+    <div><strong id="today"></strong></div>
+    <ul class="big" id="facts"></ul>
+  </div>
+  <section>
+    <div class="head"><h2 class="big" id="chartTitle"></h2><div class="row" id="span" role="group" aria-label="Chart range"></div></div>
+    <div class="bars" id="bars"></div>
+  </section>
+  <section>
+    <div class="head"><h2 class="big">Time by name</h2><div class="row" id="range" role="group" aria-label="Totals range"></div></div>
+    <div class="names" id="names"></div>
+  </section>
+  <section>
+    <div class="head"><h2 class="big">Past pomodoros</h2><p>Click a name to rename it. Sample data.</p></div>
+    <ul class="log" id="log"></ul>
+  </section>
+</main>
+
+<dialog id="sheet" aria-label="Settings">
+  <div class="row" style="justify-content:space-between"><p class="big">Settings</p><button id="closeSheet">Close</button></div>
+  <h3>Length</h3>
+  <div id="lengths"></div>
+  <div class="wrap" id="presets"></div>
+  <button class="link" id="defaults">Restore defaults</button>
+  <h3>Focus sound</h3>
+  <div class="wrap" id="sounds" role="group" aria-label="Focus sound"></div>
+  <label>Sound volume <input type="range" id="v1" value="40"></label>
+  <label>Chime volume <input type="range" id="v2" value="70"></label>
+  <h3>Google Drive</h3>
+  <p style="margin-bottom:14px">Not connected. Your pomodoros are saved on this PC.</p>
+  <button class="solid">Connect Google Drive</button>
+  <h3>App</h3>
+  <button class="link">Install app</button>
+  <p style="margin-top:20px">Mockup only: sound, Google Drive, and install are not connected yet.</p>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id), PPM=innerWidth<760?11:16;
+const DEF={focus:1500,short:300,long:900}, LABEL={focus:'Focus',short:'Short break',long:'Long break'};
+let len={...DEF}, mode='focus', state='idle', left=len.focus, end=0, done=3, sound='Off', idleT;
+const pad=n=>String(n).padStart(2,'0'), fmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+const hm=m=>m<60?m+'m':Math.floor(m/60)+'h '+pad(m%60)+'m';
+const parse=t=>{const m=/^(\d{1,3})(?::([0-5]?\d))?$/.exec(t.trim());if(!m)return null;const s=m[1]*60+ +(m[2]||0);return s>=5&&s<=10800?s:null};
+const el=(tag,text,props)=>Object.assign(document.createElement(tag),{textContent:text??''},props);
+const tabs=(box,items,cur,pick)=>box.replaceChildren(...items.map(([k,t])=>{const b=el('button',t,{className:'tab',onclick:()=>pick(k)});b.setAttribute('aria-pressed',k===cur);return b}));
+
+// Minute tape
+let marks='';
+for(let i=0;i<=180;i++){const five=i%5===0;marks+=`<rect x="${i*PPM-1}" width="2" height="${five?34:18}"/>`+(five?`<text x="${i*PPM}" y="74" text-anchor="middle">${i}</text>`:'')}
+$('tape').innerHTML=`<svg width="1" aria-hidden="true"><g>${marks}</g></svg>`;
+const strip=$('tape').querySelector('g');
+
+const secs=()=>state==='run'?Math.max(0,(end-Date.now())/1000):left;
+function draw(){
+  const exact=secs(), t=fmt(Math.ceil(exact));
+  if($('time').dataset.t!==t){
+    $('time').dataset.t=t;
+    $('time').replaceChildren(...[...t].map(c=>el('i',c,{className:c===':'?'c':''})));
+    $('time').setAttribute('aria-label',state==='idle'?`Length ${t}. Edit`:`${t} left`);
+    $('clock').style.setProperty('--w',t.length>5?2.96:2.42);
+    $('miniTime').textContent=t;
+    document.title=(state==='idle'?'':t+' ')+'Pomodoro UI mockup';
+    $('tape').setAttribute('aria-valuenow',Math.round(exact/60));$('tape').setAttribute('aria-valuetext',t);
+  }
+  strip.setAttribute('transform',`translate(${-exact/60*PPM} 0)`);
+}
+function ui(){
+  const word={idle:'Start',run:'Pause',pause:'Resume'}[state];
+  $('go').textContent=$('miniGo').textContent=word;
+  $('stop').hidden=$('miniStop').hidden=state==='idle';
+  $('time').disabled=state!=='idle';
+  $('tape').setAttribute('aria-disabled',state!=='idle');
+  $('miniName').textContent=$('name').value||'Focus';
+  tabs($('modes'),Object.entries(LABEL),mode,setMode);
+  $('time').dataset.t='';draw();
+}
+function setMode(m){
+  if(state!=='idle'&&!confirm('Stop this session and switch?'))return;
+  mode=m;state='idle';left=len[m];wake();ui();
+}
+function go(){
+  closeEdit(true);
+  if(state==='run'){left=secs();state='pause'}else{end=Date.now()+left*1000;state='run'}
+  document.body.classList.remove('done');wake();ui();
+}
+function stop(){state='idle';left=len[mode];wake();ui()}
+function finish(){
+  const n=$('name').value||'Focus', was=mode;
+  if(was==='focus'){done++;log.unshift({id:Date.now(),name:n,day:0,min:Math.round(len.focus/60)})}
+  mode=was==='focus'?(done%4?'short':'long'):'focus';state='idle';left=len[mode];
+  $('status').textContent=was==='focus'?`${n} finished. Time for a break.`:'Break finished. Ready to focus.';
+  document.body.classList.add('done');wake();ui();
+}
+function wake(){document.body.classList.remove('quiet');clearTimeout(idleT);if(state==='run')idleT=setTimeout(()=>document.body.classList.add('quiet'),2500)}
+setInterval(()=>{if(state==='run'){if(secs()<=0)finish();else draw()}},100);
+addEventListener('pointermove',wake);addEventListener('pointerdown',wake);addEventListener('focusin',wake);
+
+function setLen(s,m=mode){len[m]=s;if(m===mode&&state==='idle')left=s;draw();lengths()}
+let drag=null;
+$('tape').onpointerdown=e=>{if(state!=='idle')return;drag={x:e.clientX,m:left/60};$('tape').setPointerCapture(e.pointerId)};
+$('tape').onpointermove=e=>{if(drag)setLen(60*Math.min(180,Math.max(1,Math.round(drag.m-(e.clientX-drag.x)/PPM))))};
+$('tape').onpointerup=$('tape').onpointercancel=()=>drag=null;
+$('tape').onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:5,PageDown:-5}[e.key];if(!d||state!=='idle')return;e.preventDefault();setLen(60*Math.min(180,Math.max(1,Math.round(left/60)+d)))};
+
+$('time').onclick=()=>{$('edit').value=fmt(left);$('time').hidden=true;$('edit').hidden=false;$('edit').focus();$('edit').select()};
+function closeEdit(save){
+  if($('edit').hidden)return;
+  const s=parse($('edit').value);$('edit').hidden=true;$('time').hidden=false;
+  if(save){if(s){setLen(s);$('status').textContent=done+' of 8 today'}else $('status').textContent='Enter a length from 0:05 to 180:00.'}
+}
+$('edit').onblur=()=>closeEdit(true);
+$('edit').onkeydown=e=>{if(e.key==='Enter')closeEdit(true);if(e.key==='Escape')closeEdit(false)};
+$('name').oninput=()=>$('miniName').textContent=$('name').value||'Focus';
+$('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('go').onclick=$('miniGo').onclick=go;$('stop').onclick=$('miniStop').onclick=stop;
+$('miniBtn').onclick=()=>{$('mini').hidden=!$('mini').hidden;$('miniBtn').setAttribute('aria-pressed',!$('mini').hidden)};
+addEventListener('keydown',e=>{
+  if($('sheet').open||!$('stats').hidden||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input'))return;
+  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();go()}
+  if(e.key.toLowerCase()==='s'&&state!=='idle')stop();
+});
+
+// Settings sheet
+function lengths(){
+  if(!$('sheet').open)return;
+  $('lengths').replaceChildren(...Object.keys(LABEL).map(k=>{const l=el('label',LABEL[k]),i=el('input','',{type:'text',value:fmt(len[k]),onchange:()=>{const s=parse(i.value);if(s)setLen(s,k);else i.value=fmt(len[k])}});l.append(i);return l}));
+}
+$('presets').append(...[[25,5],[45,10],[50,10]].map(([f,b])=>el('button',`${f} / ${b}`,{className:'link',onclick:()=>{setLen(f*60,'focus');setLen(b*60,'short')}})));
+$('defaults').onclick=()=>Object.keys(DEF).forEach(k=>setLen(DEF[k],k));
+function sounds(){tabs($('sounds'),['Off','White noise','Brown noise','Rain'].map(s=>[s,s]),sound,s=>{sound=s;$('soundLabel').textContent=s==='Off'?'Sound off':s;sounds()})}
+document.querySelectorAll('.openSheet').forEach(b=>b.onclick=()=>{$('sheet').showModal();lengths();sounds()});
+$('closeSheet').onclick=()=>$('sheet').close();
+$('sheet').onclick=e=>{if(e.target===$('sheet')&&e.clientX<$('sheet').getBoundingClientRect().left)$('sheet').close()};
+
+// Analytics, using sample data
+const NAMES=['Write report','Study React','Emails','Design review'], COUNT=[3,5,4,6,2,5,0,4,3,5,6,4,2,3,5,4,4,6,3,0,2,4,5,3,4,2,5,1];
+let log=COUNT.flatMap((c,day)=>Array.from({length:c},(_,i)=>({id:day*10+i,name:NAMES[(day+i*i)%4],day,min:[25,50,45][(day+i)%3]})));
+let span='7', range='7';
+const sum=a=>a.reduce((t,x)=>t+x.min,0);
+const dayName=(d,o)=>{const x=new Date();x.setDate(x.getDate()-d);return x.toLocaleDateString('en',o)};
+function stats(){
+  const t=log.filter(x=>!x.day), has=new Set(log.map(x=>x.day));
+  $('today').textContent=hm(sum(t));
+  let cur=0,d=has.has(0)?0:1;while(has.has(d++))cur++;
+  let best=0,run=0;for(let i=0;i<=28;i++){run=has.has(i)?run+1:0;best=Math.max(best,run)}
+  $('facts').replaceChildren(...[`${t.length} pomodoro${t.length===1?'':'s'} today`,`${cur} day streak`,`Longest streak ${best} days`].map(s=>el('li',s)));
+  const week=span==='7';
+  $('chartTitle').textContent=week?'Last 7 days':'Last 4 weeks';
+  tabs($('span'),[['7','7 days'],['28','4 weeks']],span,k=>{span=k;stats()});
+  const cols=week?[6,5,4,3,2,1,0].map(d=>[d?dayName(d,{weekday:'short'}):'Today',sum(log.filter(x=>x.day===d))])
+    :[3,2,1,0].map(w=>[w?dayName(w*7+6,{day:'numeric',month:'short'}):'This week',sum(log.filter(x=>Math.floor(x.day/7)===w))]);
+  const max=Math.max(1,...cols.map(c=>c[1]));
+  $('bars').replaceChildren(...cols.map(([l,m])=>{const c=el('div'),s=el('span'),u=el('u');u.style.height=m/max*86+'%';s.append(el('b',m?hm(m):'0'),u);c.append(s,el('small',l,{style:'font-size:15px'}));return c}));
+  tabs($('range'),[['1','Today'],['7','7 days'],['28','4 weeks'],['999','All']],range,k=>{range=k;stats()});
+  const by={};for(const x of log)if(x.day<+range){const o=by[x.name]??={m:0,n:0};o.m+=x.min;o.n++}
+  const rows=Object.entries(by).sort((a,b)=>b[1].m-a[1].m);
+  $('names').replaceChildren(...rows.map(([n,o])=>{const r=el('div'),u=el('u');u.style.width=o.m/rows[0][1].m*100+'%';r.append(el('b',n),el('span',`${hm(o.m)}, ${o.n} session${o.n===1?'':'s'}`),u);return r}));
+  $('log').replaceChildren(...log.slice(0,10).map(x=>{
+    const li=el('li'),i=el('input','',{value:x.name,maxLength:60,onchange:()=>{x.name=i.value.trim()||'Focus';stats()}});
+    i.setAttribute('aria-label','Pomodoro name');
+    li.append(i,el('span',x.day?dayName(x.day,{weekday:'short',day:'numeric',month:'short'}):'Today'),el('span',x.min+' min'),el('button','Delete',{onclick:()=>{if(confirm(`Delete "${x.name}"?`)){log=log.filter(y=>y!==x);stats()}}}));
+    return li}));
+}
+function show(page){
+  const f=()=>{$('timer').hidden=page!=='timer';$('stats').hidden=page==='timer';if(page==='stats')stats();scrollTo(0,0)};
+  document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches?document.startViewTransition(f).ready.catch(()=>{}):f();
+}
+$('toStats').onclick=()=>show('stats');$('toTimer').onclick=()=>show('timer');
+ui();
+}
+</script>
+</body>
+</html>
