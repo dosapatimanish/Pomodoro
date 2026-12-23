@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef } from 'react'
 import { useAppDispatch, useAppSelector } from '../hooks'
+import { applyTheme, useAppliedTheme } from '../lib/theme'
 import { MODE_LABEL } from '../lib/types'
 import { requestStop, stopTimer, toggleTimer } from '../store/thunks'
 import { Clock } from './Clock'
@@ -9,9 +11,14 @@ export function MiniView() {
   const { name, mode, status } = useAppSelector((s) => s.timer)
   const asking = useAppSelector((s) => s.ui.asking)
   const calm = useAppSelector((s) => s.settings.miniTheme === 'calm')
+  const theme = useAppliedTheme()
+  const root = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (root.current) applyTheme(root.current.ownerDocument, theme)
+  }, [theme])
   const label = { idle: 'Start', running: 'Pause', paused: 'Resume' }[status]
   return (
-    <div className={`mini soft ${calm ? 'calm' : ''}`}>
+    <div ref={root} className={`mini soft ${calm ? 'calm' : ''}`}>
       <div className="tile tile-clock grid min-h-0 [&>*]:min-h-0">
         <Clock editable={false} />
       </div>

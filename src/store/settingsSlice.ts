@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import { clamp, MAX_SEC, MIN_SEC } from '../lib/format'
+import type { ThemeId } from '../lib/theme'
 import type { Mode, SoundKind } from '../lib/types'
 
 export interface Preset {
@@ -20,6 +21,8 @@ export interface SettingsState {
   dailyGoal: number
   /** Mini timer look: 'default' matches the app, 'calm' is muted and distraction free. */
   miniTheme?: 'default' | 'calm'
+  /** App colours. Missing in older saved settings, which means 'rose'. */
+  theme?: ThemeId
 }
 
 export const DEFAULT_LENGTHS: Record<Mode, number> = { focus: 1500, short: 300, long: 900 }
@@ -76,6 +79,9 @@ const slice = createSlice({
     },
     setChimeVolume: (s, a: PayloadAction<number>) => {
       s.chimeVolume = clamp(a.payload, 0, 1)
+    },
+    setTheme: (s, a: PayloadAction<ThemeId>) => {
+      s.theme = a.payload
     },
     setMiniTheme: (s, a: PayloadAction<'default' | 'calm'>) => {
       s.miniTheme = a.payload

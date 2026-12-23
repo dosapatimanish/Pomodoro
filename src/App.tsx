@@ -5,6 +5,7 @@ import { useMini } from './components/useMini'
 import { useAppDispatch, useAppSelector, useDisplaySeconds } from './hooks'
 import { fmt } from './lib/format'
 import { MOTION, tween } from './lib/motion'
+import { applyTheme, useAppliedTheme } from './lib/theme'
 import { requestStop, toggleTimer } from './store/thunks'
 
 // Secondary screens load on demand, then are prefetched once the browser is idle.
@@ -26,6 +27,8 @@ function TitleSync() {
 
 export default function App() {
   const dispatch = useAppDispatch()
+  const theme = useAppliedTheme()
+  useLayoutEffect(() => applyTheme(document, theme), [theme])
   const [page, setPage] = useState<'timer' | 'stats'>('timer')
   const [sheet, setSheet] = useState(false)
   const [sheetUsed, setSheetUsed] = useState(false)
