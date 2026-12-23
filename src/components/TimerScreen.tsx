@@ -71,7 +71,7 @@ export function TimerScreen({ onStats, onSettings, miniOpen, onMini }: Props) {
   const goLabel = { idle: 'Start', running: 'Pause', paused: 'Resume' }[timer.status]
 
   return (
-    <main className={`${quiet ? 'quiet' : ''} soft grid h-full min-h-[560px] grid-rows-[auto_minmax(0,1fr)_auto] overflow-x-hidden overflow-y-auto`}>
+    <main className={`${quiet ? 'quiet' : ''} soft grid h-full min-h-[560px] grid-rows-[auto_minmax(min-content,1fr)_auto] overflow-x-hidden overflow-y-auto`}>
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2 px-gut pt-[calc(var(--spacing-gut)*.7)]">
         <div className="flex min-w-0 flex-1 basis-64 flex-wrap items-center gap-x-5 gap-y-1 max-sm:basis-full">
           <input
@@ -101,7 +101,7 @@ export function TimerScreen({ onStats, onSettings, miniOpen, onMini }: Props) {
         </nav>
       </header>
 
-      <section className="grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto]" aria-label="Timer">
+      <section className="grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(96px,1fr)_auto_auto]" aria-label="Timer">
         <div className="mx-gut mt-3 mb-6 grid min-h-0 max-md:mx-3.5 [&>*]:min-h-0">
           <Clock />
         </div>

@@ -50,7 +50,7 @@
   @keyframes pulse { 0% { scale: 1; } 40% { scale: .94; } 100% { scale: 1; } }
 
   /* Minute scale */
-  .tape { position: relative; height: 84px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+  .tape { position: relative; flex-shrink: 0; height: 84px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
   .tape:active { cursor: grabbing; }
   .tape[aria-disabled=true] { cursor: default; }
   .tape:focus-visible { outline-offset: -4px; }
@@ -205,7 +205,7 @@
   .soft .chip, .soft .go { min-width: 0; }
   .soft .go { min-width: 140px; }
   .sounds { padding-top: 16px; }
-  .tape, .tape svg { height: 72px; }
+  .tape, .tape svg { height: 84px; }
   .block { border-radius: 20px; }
   .sheet { border-radius: 0; }
   .foot { grid-template-columns: 1fr !important; justify-items: center; gap: 14px !important; }
