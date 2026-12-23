@@ -35,6 +35,7 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/privacy\.html$/],
         // Only same-origin app files are precached. No runtime caching rules, so
         // Google sign-in and Drive responses are never cached.
         runtimeCaching: [],
