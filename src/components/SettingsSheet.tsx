@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from '../hooks'
 import { MOTION, tween } from '../lib/motion'
 import { CLIENT_ID } from '../lib/drive'
 import { fmt, parseLength } from '../lib/format'
+import { THEMES } from '../lib/theme'
 import { MODE_LABEL, MODES } from '../lib/types'
 import { settingsActions } from '../store/settingsSlice'
 import { connectDrive, disconnectDrive, syncNow } from '../store/thunks'
@@ -143,6 +144,16 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
       </label>
+
+      <h3>Theme</h3>
+      <div className="themes" role="group" aria-label="Theme">
+        {THEMES.map((t) => (
+          <button key={t.id} className="theme-opt" aria-pressed={(s.theme ?? 'rose') === t.id} onClick={() => dispatch(settingsActions.setTheme(t.id))}>
+            <span className="swatch" style={{ background: t.paper, borderColor: t.accent }} aria-hidden="true" />
+            {t.label}
+          </button>
+        ))}
+      </div>
 
       <h3>Mini timer</h3>
       <label>

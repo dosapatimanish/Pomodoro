@@ -12,7 +12,7 @@
   html, body, #root { height: 100%; }
   html { -webkit-text-size-adjust: 100%; }
   body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  body { @apply font-sans font-medium; background: #e7c6c2; color: #3b3330; font-size: 16px; line-height: 1.4; overflow-x: clip; }
+  body { @apply font-sans font-medium; background: var(--page, #e7c6c2); color: #3b3330; font-size: 16px; line-height: 1.4; overflow-x: clip; }
   * { min-width: 0; }
   button { cursor: pointer; min-height: 44px; }
   button:disabled { cursor: default; }
@@ -108,13 +108,13 @@
     --lift: 0 1px 2px #3b33300f, 0 4px 14px #3b33300d;
   }
   .soft { background: var(--paper); color: var(--ink); }
-  .soft ::selection, .sheet ::selection { background: #b5443f33; color: var(--ink); }
+  .soft ::selection, .sheet ::selection { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--ink); }
   .soft :focus-visible, .sheet :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .soft .tape svg { fill: var(--ink); }
   .soft .tape::after { background: var(--accent); width: 4px; left: calc(50% - 2px); border-radius: 4px; }
   .soft .time { font-weight: 500; }
   .soft .time-edit { caret-color: var(--accent); border-radius: 16px; }
-  .soft .time-edit::selection { background: #b5443f33; color: var(--ink); }
+  .soft .time-edit::selection { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--ink); }
   .soft .name-field:focus, .soft .name-field:focus-visible { border-bottom-color: var(--accent); outline: 0; }
   .soft .ind { background: var(--ink); }
   .soft .ind.pill { background: var(--card); box-shadow: var(--lift); }
@@ -127,8 +127,8 @@
   .soft nav button { padding: 0 22px; }
   .soft nav button:hover, .soft .chip:hover, .soft .sounds .tab:hover { background: var(--card); color: var(--ink); }
   .soft .chip[aria-pressed=true], .soft .sounds .tab[aria-pressed=true] { background: var(--card); color: var(--ink); border-color: var(--line); font-weight: 600; box-shadow: var(--lift); }
-  .soft .go { background: var(--accent); color: var(--accent-ink); border: 0; font-weight: 600; font-size: 18px; min-width: 160px; min-height: 52px; box-shadow: 0 6px 18px #b5443f40; transition: background-color .2s, box-shadow .2s; }
-  .soft .go:hover { background: #a63b36; }
+  .soft .go { background: var(--accent); color: var(--accent-ink); border: 0; font-weight: 600; font-size: 18px; min-width: 160px; min-height: 52px; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 25%, transparent); transition: background-color .2s, box-shadow .2s; }
+  .soft .go:hover { filter: brightness(.92); }
   .soft .go:focus-visible { outline-color: var(--accent); }
   /* Mode switch: quiet capsule with a sliding paper pill. */
   .soft [role=group][aria-label=Mode] { justify-self: start; width: fit-content; gap: 0; padding: 4px; border-radius: 99px; background: #3b33300a; border: 1px solid var(--line); }
@@ -163,6 +163,31 @@
     .mini.soft .tile-act button:not(:first-child) { background: var(--card); color: var(--ink-2); box-shadow: var(--lift); }
   }
 
+  /* Themes: html[data-theme] swaps the soft palette. Rose is the default and lives in .soft above. */
+  :root[data-theme=light] { --page: #f4f1ec; }
+  :root[data-theme=dark] { --page: #1e1b1a; color-scheme: dark; }
+  :root[data-theme=sage] { --page: #cfdcc9; }
+  :root[data-theme=ocean] { --page: #c9d8e4; }
+  :root[data-theme=light] :is(.soft, .sheet) {
+    --paper: #f4f1ec; --card: #fbfaf7; --ink: #2b2a28; --ink-2: #66625c; --line: #d9d4cb; --accent: #b5443f; --accent-ink: #fff;
+  }
+  :root[data-theme=dark] :is(.soft, .sheet) {
+    --paper: #1e1b1a; --card: #2a2625; --ink: #efe7e4; --ink-2: #b3a7a3; --line: #403a38; --accent: #e0675f; --accent-ink: #1e1b1a;
+    --lift: 0 1px 2px #0006, 0 4px 14px #0004;
+  }
+  :root[data-theme=sage] :is(.soft, .sheet) {
+    --paper: #cfdcc9; --card: #e4ede0; --ink: #2a3328; --ink-2: #55634f; --line: #a9bba3; --accent: #4f7a55; --accent-ink: #fff;
+  }
+  :root[data-theme=ocean] :is(.soft, .sheet) {
+    --paper: #c9d8e4; --card: #e3ecf3; --ink: #22303b; --ink-2: #4f6272; --line: #a3b8c8; --accent: #3f6f9a; --accent-ink: #fff;
+  }
+  :root[data-theme=dark] .soft [role=group][aria-label=Mode] { background: #ffffff0d; }
+  :root[data-theme=dark] .sheet::backdrop { background: #0008; }
+  .themes { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 0 4px; }
+  .theme-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 8px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--ink-2); font-size: 15px; font-weight: 500; }
+  .theme-opt[aria-pressed=true] { background: var(--card); color: var(--ink); border-color: var(--accent); font-weight: 600; box-shadow: var(--lift); }
+  .theme-opt .swatch { width: 22px; height: 22px; border-radius: 50%; border: 3px solid; box-sizing: border-box; }
+
   .sheet {
     background: var(--paper); color: var(--ink); border-left: 1px solid var(--line); border-radius: 0;
     box-shadow: -12px 0 40px #3b33301f;
@@ -172,7 +197,7 @@
   .sheet input[type=range], .sheet input[type=checkbox] { accent-color: var(--accent); }
   .sheet input[type=text] { border-bottom-color: var(--line); }
   .sheet input[type=text]:focus-visible { outline-color: var(--accent); }
-  .sheet .solid { background: var(--accent); color: #fff; box-shadow: 0 6px 16px #b5443f33; }
+  .sheet .solid { background: var(--accent); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 20%, transparent); }
   .sheet .solid:disabled { background: transparent; color: var(--ink-2); border-color: var(--line); box-shadow: none; }
 
   /* Mini timer: bento grid. Smallest sizes drop everything but the time. */
